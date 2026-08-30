@@ -1,0 +1,101 @@
+{ config, lib, pkgs, ... }:
+{
+  imports =
+    [ 
+      ./hardware-configuration.nix
+    ];
+
+  boot.loader = {
+   grub = {
+    enable = true;
+    device = "nodev";
+    efiSupport = true;
+    configurationName = "NixOS";
+    useOSProber = false;
+   };
+   efi = {
+    canTouchEfiVariables = true;
+    efiSysMountPoint = "/boot/efi";
+   };
+  };
+
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+  networking.hostName = "nixos";
+
+  networking.networkmanager.enable = true;
+  time.timeZone = "Europe/Chisinau";
+  services.pipewire = {
+    enable = true;
+    pulse.enable = true;
+  };
+  users.users.mark = {
+    isNormalUser = true;
+    extraGroups = [ "networkmanager" "input" "wheel" "libvirtd" ];
+    shell = pkgs.fish;
+  };
+
+  programs.fish = {
+    enable = true;
+    shellAliases = {
+      syu="sudo nixos-rebuild switch --upgrade";
+      ff="fastfetch";
+      editnix="sudo gedit /etc/nixos/configuration.nix";
+      java="steam-run java";
+      minecraft="appimage-run /home/mark/Downloads/PrismLauncher-Linux-x86_64.appimage";
+      };
+      #shortcut shortcuts 
+  };
+  environment.sessionVariables = {
+    PATH = [ "$HOME/.local/bin" ];
+  };
+
+  environment.systemPackages = with pkgs; [
+    nano
+    wget
+    fastfetch
+    kitty
+    xclip
+    maim
+    slurp
+    grim
+    wl-clipboard
+    git
+    papirus-icon-theme
+    unzip
+    unrar
+    openjdk25
+    steam-run-free
+    appimage-run
+    gamemode
+    brave
+    discord
+    gedit
+    spotify
+  ];
+  # programs Programs apps Apps ^
+
+  fonts.packages = with pkgs; [
+    nerd-fonts.iosevka
+    nerd-fonts.adwaita-mono
+  ];
+
+  nixpkgs.config.allowUnfree = true;
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+  };
+  hardware.nvidia = {
+    modesetting.enable = true;
+    open = true;
+    nvidiaSettings = true;
+  };
+  services.xserver.videoDrivers = [ "nvidia" ];
+
+  system.stateVersion = "26.05";
+
+  programs.xwayland.enable = true;
+  services.flatpak.enable = true;
+  services.displayManager.sddm.enable = true;
+  services.desktopManager.plasma6.enable = true;
+  programs.steam.enable = true;
+}
